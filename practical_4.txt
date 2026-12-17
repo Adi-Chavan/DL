@@ -1,0 +1,78 @@
+
+import numpy as np
+import tensorflow as tf
+from tensorflow.keras import Sequential
+from tensorflow.keras.layers import *
+
+# 1. Data preparation
+text = "i love deep learning and i love machine learning"
+words = text.split()
+
+vocab = sorted(set(words))
+vocab_size = len(vocab)
+
+word_to_idx = {w: i for i, w in enumerate(vocab)}
+idx_to_word = {i: w for i, w in enumerate(vocab)}
+
+window = 2
+
+# 2. Generate training data
+X = []
+y = []
+
+for i in range(window, len(words) - window):
+
+    context = words[i-window:i] + \
+              words[i+1:i+window+1]
+
+    target = words[i]
+
+    X.append([word_to_idx[w] for w in context])
+    y.append(word_to_idx[target])
+
+X = np.array(X)
+y = np.array(y)
+
+print("Context:", X)
+print("Target:", y)
+
+# 3. Define model
+model = Sequential([
+    Input(shape=(4,)),
+    Embedding(vocab_size, 10),
+    GlobalAveragePooling1D(),
+    Dense(vocab_size, activation='softmax')
+])
+
+model.compile(
+    optimizer='adam',
+    loss='sparse_categorical_crossentropy',
+    metrics=['accuracy']
+)
+
+# 4. Train model
+model.fit(X, y, epochs=300, verbose=0)
+
+# 5. Predict target word
+context = ['i', 'love', 'learning', 'and']
+
+test = np.array([
+    [word_to_idx[w] for w in context]
+])
+
+prediction = model.predict(test)
+index = np.argmax(prediction[0])
+
+print("Context Words:", context)
+print("Predicted Word:", idx_to_word[index])
+
+
+
+
+for x, target in zip(X, y):
+    pred = model.predict(np.array([x]), verbose=0)
+
+    print("Context:", [vocab[j] for j in x])
+    print("Actual:", vocab[target])
+    print("Predicted:", vocab[np.argmax(pred)])
+    print()

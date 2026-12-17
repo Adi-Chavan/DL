@@ -1,0 +1,28 @@
+# Virtual environment
+dlvenv/
+venv/
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Trained models and weights
+*.h5
+*.keras
+*.ckpt
+saved_model/
+
+# Datasets
+datasets/
+data/
+
+# Environment variables
+.env
+
+# VS Code
+.vscode/

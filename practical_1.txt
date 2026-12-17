@@ -1,0 +1,50 @@
+
+import tensorflow as tf
+from tensorflow.keras import Sequential
+from tensorflow.keras.layers import Dense, Flatten
+import matplotlib.pyplot as plt
+
+# 1. Load dataset
+(x_train, y_train), (x_test, y_test) = \
+    tf.keras.datasets.mnist.load_data()
+
+# 2. Normalize
+x_train = x_train / 255.0
+x_test = x_test / 255.0
+
+# 3. Define architecture
+model = Sequential([
+    Flatten(input_shape=(28, 28)),
+    Dense(128, activation='relu'),
+    Dense(64, activation='relu'),
+    Dense(10, activation='softmax')
+])
+
+# 4. Compile
+model.compile(
+    optimizer='sgd',
+    loss='sparse_categorical_crossentropy',
+    metrics=['accuracy']
+)
+
+# 5. Train
+history = model.fit(
+    x_train, y_train,
+    epochs=5,
+    validation_split=0.1
+)
+
+# 6. Evaluate
+loss, accuracy = model.evaluate(x_test, y_test)
+print("Test Accuracy:", accuracy)
+
+# 7. Plot loss and accuracy
+plt.plot(history.history['loss'])
+plt.plot(history.history['val_loss'])
+plt.legend(['Training Loss', 'Validation Loss'])
+plt.show()
+
+plt.plot(history.history['accuracy'])
+plt.plot(history.history['val_accuracy'])
+plt.legend(['Training Accuracy', 'Validation Accuracy'])
+plt.show()

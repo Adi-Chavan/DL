@@ -1,0 +1,102 @@
+
+import tensorflow as tf
+from tensorflow.keras import Sequential
+from tensorflow.keras.layers import *
+from tensorflow.keras.applications import MobileNetV2
+
+# 1. Load dataset
+(x_train, y_train), (x_test, y_test) = \
+    tf.keras.datasets.cifar10.load_data()
+
+# Use smaller dataset for faster practical execution
+x_train = x_train[:5000]
+y_train = y_train[:5000]
+
+x_test = x_test[:1000]
+y_test = y_test[:1000]
+
+# 2. Load pretrained CNN
+base_model = MobileNetV2(
+    weights='imagenet',
+    include_top=False,
+    input_shape=(96, 96, 3)
+)
+
+# 3. Freeze pretrained layers
+base_model.trainable = False
+
+# 4. Add custom classifier
+model = Sequential([
+    Input(shape=(32, 32, 3)),
+    Resizing(96, 96),
+    Rescaling(1./127.5, offset=-1),
+    base_model,
+    GlobalAveragePooling2D(),
+    Dense(128, activation='relu'),
+    Dropout(0.2),
+    Dense(10, activation='softmax')
+])
+
+# 5. Compile
+model.compile(
+    optimizer='adam',
+    loss='sparse_categorical_crossentropy',
+    metrics=['accuracy']
+)
+
+# 6. Train classifier
+model.fit(x_train, y_train,
+          epochs=3, batch_size=32)
+
+# 7. Evaluate
+loss, accuracy = model.evaluate(x_test, y_test)
+
+print("Test Accuracy:", accuracy)
+
+
+### FINE TUNING
+
+# Unfreeze the pretrained model
+base_model.trainable = True
+
+# Freeze all except last 20 layers
+for layer in base_model.layers[:-20]:
+    layer.trainable = False
+
+# Keep batch normalization frozen
+for layer in base_model.layers:
+    if isinstance(layer, BatchNormalization):
+        layer.trainable = False
+
+# Compile with a smaller learning rate
+model.compile(
+    optimizer=tf.keras.optimizers.Adam(0.00001),
+    loss='sparse_categorical_crossentropy',
+    metrics=['accuracy']
+)
+
+model.fit(x_train, y_train, epochs=2)
+
+model.evaluate(x_test, y_test)
+
+
+# Plotting
+index = np.random.randint(0, len(x_test))
+
+classes = ['Airplane', 'Automobile', 'Bird',
+           'Cat', 'Deer', 'Dog', 'Frog',
+           'Horse', 'Ship', 'Truck']
+
+prediction = model.predict(x_test[index:index+1])
+label = np.argmax(prediction[0])
+
+actual = int(y_test[index][0])
+
+confidence = np.max(prediction[0]) * 100
+
+plt.imshow(x_test[index])
+plt.title(f"Actual: {classes[actual]}\n"
+          f"Predicted: {classes[label]}\n"
+          f"Confidence: {confidence:.2f}%")
+plt.axis('off')
+plt.show()
