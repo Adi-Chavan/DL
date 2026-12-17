@@ -38,7 +38,7 @@ print("Target:", y)
 
 # 3. Define model
 model = Sequential([
-    Input(shape=(4,)),
+    Input(shape=(2 * window,)),
     Embedding(vocab_size, 10),
     GlobalAveragePooling1D(),
     Dense(vocab_size, activation='softmax')
@@ -69,10 +69,10 @@ print("Predicted Word:", idx_to_word[index])
 
 
 
-for x, target in zip(X, y):
-    pred = model.predict(np.array([x]), verbose=0)
+predictions = model.predict(X, verbose=0)
 
-    print("Context:", [vocab[j] for j in x])
-    print("Actual:", vocab[target])
-    print("Predicted:", vocab[np.argmax(pred)])
+for i in range(len(X)):
+    print("Context:", [vocab[j] for j in X[i]])
+    print("Actual:", vocab[y[i]])
+    print("Predicted:", vocab[np.argmax(predictions[i])])
     print()
